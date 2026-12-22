@@ -61,7 +61,8 @@ sealed partial class MainForm {
                 throw new Exception("media validation failed");
             await Snapshot(ui.CoreWebView2,"ui");
             return new{samples=File.Exists("build/wap-page1.html.testdata"),live=Environment.GetCommandLineArgs().Contains("--live"),
-                full=Environment.GetCommandLineArgs().Contains("--public"),multi=Environment.GetCommandLineArgs().Contains("--multi")};
+                full=Environment.GetCommandLineArgs().Contains("--public"),multi=Environment.GetCommandLineArgs().Contains("--multi"),
+                rangeTest=Environment.GetCommandLineArgs().Contains("--public-range")};
         case "testSample":
             if (!new[]{"wap-small.html","wap-page1.html","wap-page2.html","comment-page1.html","total-comment.json"}.Contains(a["file"]))throw new Exception();
             return File.ReadAllText("build/"+a["file"]+".testdata");
@@ -75,6 +76,16 @@ sealed partial class MainForm {
             return "media/abc.png";
         case "testLog":Console.WriteLine(a["line"]);return true;
         case "testUI":await Snapshot(ui.CoreWebView2,"saved");return true;
+        case "testRange":
+            await Snapshot(ui.CoreWebView2,"range");
+            if(!Path.GetFileName(dest).Contains("_2-3楼_"))throw new Exception("Range folder name");
+            foreach(var name in new[]{"帖子.json","帖子.txt","阅读.html"}) {
+                var text=File.ReadAllText(Path.Combine(dest,name));
+                if(!text.Contains("第 2 楼至第 3 楼") || !text.Contains("回复1") || !text.Contains("回复2") || text.Contains("正文\"") || text.Contains("3211\""))
+                    throw new Exception("Unexpected content for "+name);
+            }
+            Console.WriteLine("Range UI and all three exported formats passed");
+            return true;
         case "testRead":
             var done=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             remote.NavigationCompleted+=(s,e)=>done.TrySetResult(e.IsSuccess);

@@ -6,6 +6,17 @@
 *{box-sizing:border-box}body,h1,h2,p{margin:0}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d7e0ec;padding:8px 15px;background:white;border-radius:9px;font-weight:500;white-space:nowrap;transition:.15s}button:hover{background:#edf3ff;color:var(--blue);border-color:#a5beef}button:active{transform:translateY(1px)}button:disabled,select:disabled{pointer-events:none;opacity:.56}button:focus-visible,select:focus-visible{outline:3px solid #b5caff}svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}header{background:white;border-bottom:1px solid var(--line)}nav,main{max-width:900px;width:92%;margin:0 auto}nav,.row,.group,.path,.actions,.input,.help,.statusline{display:flex;align-items:center}nav,.row,.statusline,.actions{justify-content:space-between}nav{height:76px}.group{gap:12px}.logo{width:40px;height:40px}h1{font-weight:750;font-size:22px;letter-spacing:2px}.tag{font-size:13px;color:var(--muted);border-left:1px solid var(--line);padding-left:14px}main{padding:25px 0}section{background:white;border:1px solid var(--line);box-shadow:0 3px 12px #172a5105;border-radius:16px;padding:25px 28px}section+section{margin-top:17px}label,h2{font-weight:650;font-size:15px}select{font-size:13px;border:none;color:#5a6e8b;background:#fff;padding:3px;outline-offset:2px}.input{margin:10px 0 20px;padding:5px 6px 5px 15px;border:1px solid #ccd7e7;border-radius:10px;gap:10px;color:#70829a}.input:focus-within{box-shadow:0 0 0 3px #e0ebff;border-color:#658fec}input{font-size:15px;min-width:0;width:100%;height:38px;outline:none;border:0;background:none;color:var(--ink)}input::placeholder{color:#8a99ad}.input button{background:#edf3ff;border:none;color:var(--blue);padding:7px 13px}.input button:hover{background:#dfebff}.path{gap:10px;margin-top:10px}.path>div{display:flex;align-items:center;gap:9px;background:var(--faint);padding:10px 13px;border-radius:9px;flex:1;min-width:0;color:#4f607a}.path svg{color:#7287a5}.path span,.clip{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.path span{direction:rtl;text-align:left;unicode-bidi:plaintext;font-size:13px}.actions{gap:12px;border-top:1px solid #e9eef5;margin-top:23px;padding-top:21px}.help{color:var(--muted);font-size:13px;gap:7px}.help svg{color:#44806e}.primary{background:var(--blue);color:white;font-weight:650;border-color:var(--blue);padding:11px 24px;min-width:145px;font-size:15px;box-shadow:0 3px 7px #225ad623}.primary:hover{background:#1949bd;border-color:#1949bd;color:white}.primary.stop{background:#fff;color:#a24933;border-color:#efd1cc;box-shadow:none}.dot{width:9px;height:9px;border-radius:50%;background:#91a4be;box-shadow:0 0 0 4px #edf1f7;margin-left:4px}.busy .dot{background:#265bd4;box-shadow:0 0 0 4px #e9efff}.ok .dot{background:#14856b;box-shadow:0 0 0 4px #e0f5ef}.warning .dot{background:#d78a17;box-shadow:0 0 0 4px #fff4df}.error .dot{background:#d0574d;box-shadow:0 0 0 4px #f9e4e2}.error #label,.error #detail{color:#b74032}.statusline{gap:10px}.statusline .group{min-width:0}.statusline button{padding:6px 11px;font-size:13px}.statusline .tools{gap:8px;flex-shrink:0}.ghost{color:var(--blue);background:#f2f6ff;border:1px solid #dae5ff}.track{background:#edf1f7;border-radius:18px;height:6px;overflow:hidden;margin:17px 0 13px}#progress{height:100%;background:#3266df;width:0;border-radius:18px;transition:width .35s}.ok #progress{background:#229277}.warning #progress{background:#d69524}.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:4px 0 11px}.metric+.metric{border-left:1px solid #e3e9f2;padding-left:20px}.metric span{font-size:12px;color:var(--muted);margin-right:10px}.metric b{font:650 20px/1.2 "Segoe UI",sans-serif;vertical-align:-1px}.metric small{color:#8696aa;font:14px "Segoe UI"}.detail{font-size:13px;color:var(--muted);word-break:break-all}.footer{display:flex;gap:6px;justify-content:center;color:#768397;font-size:12px;margin:15px 0 0}.footer svg{width:15px;height:18px}[hidden]{display:none!important}#status{padding-top:19px;padding-bottom:19px}
 @media(max-height:680px){nav{height:62px}main{padding:17px 0}section{padding:18px 24px}.input{margin-bottom:14px}.actions{padding-top:15px;margin-top:16px}.footer{margin-top:11px}}
 @media(max-width:690px){.tag{display:none}section{padding:16px}.metric+.metric{padding-left:10px}.help{font-size:12px}.metric span{display:block}.actions{flex-wrap:wrap}.primary{padding:10px 16px;min-width:125px}}
+.range{display:flex;align-items:center;gap:12px;margin:0 0 19px;flex-wrap:wrap}
+.range label{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.range input{font-size:14px;font-weight:400;width:108px;height:39px;padding:0 11px;border:1px solid #ccd7e7;border-radius:9px;font-variant-numeric:tabular-nums}
+.range input:focus{border-color:#658fec;box-shadow:0 0 0 3px #e0ebff}
+.range input:disabled{background:var(--faint)}
+.range i{width:14px;height:1px;background:#9ba9bd}
+.range small{margin-left:auto;font-size:13px;color:var(--muted)}
+.range small.bad{color:#b74032}
+.range button{border:0;color:var(--blue);font-size:13px;padding:5px 7px}
+@media(max-height:700px){.range{margin-bottom:14px}#status{padding:14px 24px}.track{margin:12px 0}}
+@media(max-width:690px){.range{gap:8px}.range input{width:86px}.range small{margin-left:0}}
 </style></head><body>
 <header><nav><div class="group">
 <svg class="logo" viewBox="0 0 44 44" stroke="none"><rect x="1" y="1" width="42" height="42" rx="13" fill="#225ad6" stroke="none"/><path d="M12 14h18a3 3 0 0 1 3 3v14H14a3 3 0 0 1-3-3V15z" fill="#afcbff" stroke="none"/><path d="M14 10h17a2 2 0 0 1 2 2v16H14a3 3 0 0 0-3 3V13a3 3 0 0 1 3-3" fill="white" stroke="none"/><path d="M23 10h6v11l-3-2-3 2z" fill="#ffab53" stroke="none"/><path d="M15 17h4m-4 5h4" stroke="#4478ed" stroke-width="2"/></svg>
@@ -16,9 +27,16 @@
 <div class="input"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg>
 <input id="url" aria-label="帖子链接或帖子 ID" placeholder="https://tieba.baidu.com/p/…" autocomplete="off" spellcheck="false" autofocus>
 <button id="paste"><svg viewBox="0 0 24 24"><path d="M8 5H5v16h14V5h-3"/><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M9 12h6m-6 4h4"/></svg>粘贴</button></div>
+<div class="range" role="group" aria-label="保存楼层范围">
+<label for="startFloor">起始楼层<input id="startFloor" inputmode="numeric" placeholder="第 1 楼" autocomplete="off" aria-describedby="rangeHelp"></label>
+<i></i>
+<label for="endFloor">结束楼层<input id="endFloor" inputmode="numeric" placeholder="最后一楼" autocomplete="off" aria-describedby="rangeHelp"></label>
+<small id="rangeHelp" aria-live="polite">含首尾两层，留空保存全部楼层</small>
+<button id="clearRange" hidden>清空</button>
+</div>
 <label for="choose">保存位置</label>
 <div class="path"><div><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18"/></svg><span id="path">正在加载…</span></div><button id="choose">更改目录</button></div>
-<div class="actions"><p class="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>全部可见楼层、楼中楼、图片、作者和发帖时间</p>
+<div class="actions"><p class="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>包含楼中楼、图片、作者和发帖时间</p>
 <button id="go" class="primary" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>开始保存</span></button></div>
 </section>
 <section id="status" aria-live="polite"><div class="statusline">
@@ -58,13 +76,27 @@ function update(v) {
   counts(Math.min(v.pages,v.page),v.pages,v.floors,v.replies,v.images,Math.min(98,100*(v.page-1+v.ratio)/v.pages));
 }
 function lock(b) {
-  for(const id of ['url','choose','mode','paste','login','folder'])$(id).disabled=b;
+  for(const id of ['url','startFloor','endFloor','clearRange','choose','mode','paste','login','folder'])$(id).disabled=b;
   $('go').disabled=false;$('go').classList.toggle('stop',b);
   $('go').querySelector('svg').style.display=b?'none':'';
   $('go').querySelector('span').textContent=b?'停止并保留':'开始保存';
 }
 function showError(e) {status('error','未能完成保存',e.message)}
 function setPath(p){$('path').textContent=p;$('path').title=p}
+function previewRange(focus=false) {
+  const from=$('startFloor').value,to=$('endFloor').value,help=$('rangeHelp');
+  $('clearRange').hidden=!(from||to);
+  try {
+    const range=floorRange(from,to);
+    help.className='';
+    help.textContent=range?'保存'+range.label:'含首尾两层，留空保存全部楼层';
+    return true;
+  } catch(e) {
+    help.className='bad';help.textContent=e.message;
+    if(focus)$(e.message.startsWith('起始')?'startFloor':'endFloor').focus();
+    return false;
+  }
+}
 async function stop() {
   if (!job || job.stopped)return;
   $('go').disabled=true;
@@ -75,18 +107,23 @@ async function start() {
   if(job) return stop();
   const id=Tieba.threadId($('url').value);
   if(!id){$('url').focus();status('error','请检查帖子链接','请输入 tieba.baidu.com/p/ 开头的帖子链接，或一串数字帖子 ID。');return}
+  if(!previewRange(true))return;
   $('reader').hidden=true;lock(true);counts(0,0,0,0,0,0);
   job=new Collector(rpc,update);
   try {
-    const {data:d,path}=await job.run(id,$('mode').value);
+    const {data:d,path}=await job.run(id,$('mode').value,$('startFloor').value,$('endFloor').value);
     const issue=d.issues.length;
-    status(issue?'warning':'ok',d.interrupted?'已保存部分内容':issue?'已保存，有 '+issue+' 项需核对':'已保存','《'+d.title+'》'+(issue?' • 打开离线阅读页可查看缺失说明。':''));
-    counts(d.readPages.length,d.pageCount,d.posts.length,d.replyCount,d.images,100*d.readPages.length/d.pageCount);
+    status(issue?'warning':'ok',d.interrupted?'已保存部分内容':issue?'已保存，有 '+issue+' 项需核对':'已保存',
+      (d.range?d.range.label+' · ':'')+'《'+d.title+'》'+(issue?' • 打开离线阅读页可查看缺失说明。':''));
+    const done=d.range && !d.interrupted;
+    counts(d.readPages.length,done?d.readPages.length:d.pageCount,d.posts.length,d.replyCount,d.images,done?100:100*d.readPages.length/d.pageCount);
     $('reader').hidden=false;$('folder').title=path;
   } catch(e) {if(job.stopped)status('','已停止','尚未读取到楼层。');else showError(e)}
   finally {job=null;lock(false)}
 }
-$('url').onkeydown=e=>{if(e.key==='Enter' && !job)start()};
+for(const key of ['url','startFloor','endFloor'])$(key).onkeydown=e=>{if(e.key==='Enter' && !e.isComposing && !job)start()};
+$('startFloor').oninput=$('endFloor').oninput=()=>previewRange();
+$('clearRange').onclick=()=>{$('startFloor').value=$('endFloor').value='';previewRange();$('startFloor').focus()};
 $('go').onclick=start;
 $('paste').onclick=async()=>{const s=await rpc('paste');if(s)$('url').value=s.trim();$('url').focus()};
 $('choose').onclick=async()=>{try{const p=await rpc('choose');if(p!==$('path').textContent){setPath(p);$('reader').hidden=true;$('folder').title=p;counts(0,0,0,0,0,0);status('','等待保存','已更新保存目录。')}}catch(e){showError(e)}};

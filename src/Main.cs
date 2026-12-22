@@ -16,7 +16,7 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("帖藏 · 百度贴吧帖子保存工具")]
 [assembly: AssemblyProduct("帖藏")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 namespace TieCang {
 static class Program {
     public static readonly string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"TieCang");
@@ -75,7 +75,7 @@ sealed partial class MainForm : Form {
     readonly JavaScriptSerializer json = new JavaScriptSerializer{ MaxJsonLength=int.MaxValue,RecursionLimit=90 };
     readonly string cfg = Path.Combine(Program.Home,"destination.txt");
     string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),"贴吧存档");
-    string dest, tid;
+    string dest, tid, rangeSuffix;
     bool busy, mobile;
     CancellationTokenSource cancel = new CancellationTokenSource();
     TaskCompletionSource<bool> manual;
@@ -95,7 +95,7 @@ sealed partial class MainForm : Form {
         using (var g = CreateGraphics()) {
             float scale = g.DpiX / 96;
             var area = Screen.FromControl(this).WorkingArea;
-            Size = new Size(Math.Min((int)(868 * scale),area.Width),Math.Min((int)(720 * scale),area.Height));
+            Size = new Size(Math.Min((int)(868 * scale),area.Width),Math.Min((int)(772 * scale),area.Height));
         }
         var bar = new Panel {Dock=DockStyle.Top, Height=54, Padding=new Padding(12,7,12,7)};
         var reload = new Button{Text="刷新",Dock=DockStyle.Right,Width=68,FlatStyle=FlatStyle.Flat};
@@ -204,7 +204,7 @@ sealed partial class MainForm : Form {
     }
     string MakeDest() {
         if(dest==null) {
-            string stem = Path.Combine(folder,"帖子_"+tid+"_"+DateTime.Now.ToString("yyyyMMdd_HHmmss"));
+            string stem = Path.Combine(folder,"帖子_"+tid+rangeSuffix+"_"+DateTime.Now.ToString("yyyyMMdd_HHmmss"));
             dest=stem; int i=1;
             while(Directory.Exists(dest)) dest=stem+"_"+(++i);
             Directory.CreateDirectory(dest);
@@ -241,6 +241,11 @@ sealed partial class MainForm : Form {
             case "begin":
                 if (busy) throw new Exception("请先结束上一次保存");
                 tid=Digits(a["tid"]); dest=null;
+                rangeSuffix="";
+                if(a.TryGetValue("from",out string from) && from.Length>0) {
+                    string to=string.IsNullOrEmpty(a["to"])?"末":Digits(a["to"]);
+                    rangeSuffix="_"+Digits(from)+(from==to?"":"-"+to)+"楼";
+                }
                 Directory.CreateDirectory(folder);
                 cancel.Dispose();cancel=new CancellationTokenSource();busy=true;
                 return true;

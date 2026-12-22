@@ -1,9 +1,35 @@
 'use strict';
 const pause = ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function floorRange(from,to) {
+  function parse(value,field) {
+    const raw=String(value??'').trim().replace(/[０-９]/g,c=>String(c.charCodeAt(0)-0xff10));
+    if (!raw) return null;
+    if (!/^\d+$/.test(raw) || !Number.isSafeInteger(+raw) || +raw<1)
+      throw Error(field+'请输入大于 0 的整数，或留空。');
+    return +raw;
+  }
+  const first=parse(from,'起始楼层'),end=parse(to,'结束楼层');
+  if (first===null && end===null) return null;
+  const start=first??1;
+  if (end!==null && end<start)throw Error('结束楼层不能小于起始楼层。');
+  const label='第 '+start+' 楼'+(end===start?'':end===null?'至末楼':'至第 '+end+' 楼');
+  return {start,end,label};
+}
+function selected(floor,range) {
+  return !range || (floor>=range.start && (range.end===null || floor<=range.end));
+}
+// A pinned or popularity-sorted reply can precede lower floors. Only use an ordered
+// page as a stopping point, unless all requested numbers have already been found.
+function passedEnd(posts,range) {
+  if(!range?.end)return false;
+  const numbers=posts.map(p=>p.floor).filter(Boolean);
+  return numbers.at(-1)>=range.end && numbers.every((n,i)=>!i || n>=numbers[i-1]);
+}
 function entries(data) {return data.posts.flatMap(p=>[p,...p.replies])}
 function asText(data) {
   const out=[data.title,data.forum,data.url,'保存时间 '+data.savedAt,
-    '已读取 '+data.readPages.length+' / '+data.pageCount+' 页 · '+data.posts.length+' 个楼层 · '+data.replyCount+' 条楼中楼 · '+data.files+' 个媒体文件'];
+    ...(data.range?['保存范围  '+data.range.label]:[]),
+    '已读取 '+data.readPages.length+(data.range?'':' / '+data.pageCount)+' 页 · '+data.posts.length+' 个楼层 · '+data.replyCount+' 条楼中楼 · '+data.files+' 个媒体文件'];
   if (data.issues.length) out.push('','需要核对的内容',...data.issues.map(s=>'· '+s));
   function content(r) {
     return r.parts.map(p=>{
@@ -19,12 +45,16 @@ function asText(data) {
   }
   return out.join('\n').replace(/\r?\n/g,'\r\n');
 }
-function gaps(posts) {
-  let prev=0;const ranges=[];
+function gaps(posts,range,highest) {
+  let prev=(range?.start??1)-1;const ranges=[];
+  function missing(a,b) {
+    if (b>=a) ranges.push(a===b?String(a):a+'–'+b);
+  }
   for(const n of [...new Set(posts.map(p=>p.floor).filter(Boolean))].sort((a,b)=>a-b)) {
-    if(n>prev+1) ranges.push(n===prev+2?String(n-1):(prev+1)+'–'+(n-1));
+    missing(prev+1,n-1);
     prev=n;
   }
+  if(range?.end && highest>=range.end)missing(prev+1,range.end);
   return ranges;
 }
 
@@ -159,15 +189,15 @@ class Collector {
   inspect() {
     const d=this.data;
     d.posts.sort((a,b)=>(a.floor||Number.MAX_SAFE_INTEGER)-(b.floor||Number.MAX_SAFE_INTEGER));
-    d.gaps=gaps(d.posts);
+    d.gaps=gaps(d.posts,d.range,this.highest);
     if (d.gaps.length)d.issues.push('以下楼号在存档中有跳号，可能已删除、折叠或未加载。原楼号已保留。 '+d.gaps.join('、'));
-    const first=d.posts.find(p=>p.floor===1);
     const all=entries(d);
-    if(d.declared && d.posts.length<d.declared)d.issues.push('电脑版列出 '+d.declared+' 个有效楼层，已保存 '+d.posts.length+' 个。');
+    if(!d.range && d.declared && d.posts.length<d.declared)d.issues.push('电脑版列出 '+d.declared+' 个有效楼层，已保存 '+d.posts.length+' 个。');
+    if(this.unnumbered)d.issues.push(this.unnumbered+' 条内容未显示楼号，无法判断是否在范围内，已跳过。');
     const anonymous=all.filter(p=>p.author==='未知用户').length;
     if(anonymous)d.issues.push(anonymous+' 条内容没有显示作者名。');
     for (const p of d.posts) {
-      if(first?.authorId && p.authorId===first.authorId)p.isOP=true;
+      if(this.opId && p.authorId===this.opId)p.isOP=true;
       if(p.replies.length<p.expected)
         d.issues.push((p.floor||'?')+' 楼的楼中楼仅保存 '+p.replies.length+' / '+p.expected+' 条'+(this.subReason?'。'+this.subReason:''));
     }
@@ -188,18 +218,20 @@ class Collector {
     d.savedAt=new Date().toLocaleString('zh-CN',{hour12:false});
     d.issues=[...new Set(d.issues)];
   }
-  async run(tid,mode) {
-    const d=this.data={tid,url:'https://tieba.baidu.com/p/'+tid,title:'',forum:'',fid:'',pageCount:1,readPages:[],posts:[],issues:[]};
+  async run(tid,mode,from,to) {
+    const range=floorRange(from,to);
+    const d=this.data={tid,url:'https://tieba.baidu.com/p/'+tid,title:'',forum:'',fid:'',range,pageCount:1,readPages:[],posts:[],issues:[]};
     this.n=1;this.size=30;this.files=this.images=this.replyTotal=0;
-    const checkpoints=[];
+    this.highest=0;this.unnumbered=0;
+    const checkpoints=[],scanned=new Set(),selectedNumbers=new Set();
     let source=mode==='mobile'?'mobile':'desktop';
-    await this.io('begin',{tid});
+    await this.io('begin',{tid,from:range?.start??'',to:range?.end??''});
     try {
       try {
         for(this.n=1;this.n<=d.pageCount;this.n++) {
-          this.report('正在读取第 '+this.n+' 页',d.title || '在内置浏览器中打开帖子');
+          this.report('正在读取第 '+this.n+' 页',range?'保存范围为'+range.label:(d.title || '在内置浏览器中打开帖子'));
           let page=await this.load(source,this.n,mode==='auto' && this.n===1);
-          if (this.n===1 && mode==='auto' && (!page.posts.length || page.domOnly ||
+          if (this.n===1 && mode==='auto' && !passedEnd(page.posts,range) && (!page.posts.length || page.domOnly ||
               (page.guarded && (page.pages>1 || page.declared>page.posts.length)))) {
             this.report('正在读取手机网页版','桌面网页未显示全部楼层');
             const desktop=page;
@@ -220,6 +252,7 @@ class Collector {
                     }
                     p.expected=Math.max(p.expected,pc.expected);Tieba.merge(p,pc.replies);
                   }
+                  page.primaryCount=page.posts.length;
                   page.posts.push(...desktop.posts.filter(p=>p.id && !mobileIDs.has(p.id)));
                   page.mixed=true;
                 }
@@ -231,29 +264,43 @@ class Collector {
           this.modern=page.modern;
           d.source ||= page.mixed?'电脑与手机网页版':this.mobile?'手机网页版':'电脑网页版';
           d.declared ||= page.declared;
-          if(page.guarded)d.issues.push('电脑网页提示登录后才能查看全部评论。已保留能读取的内容，登录贴吧后可重新保存。');
-          if(page.domOnly)d.issues.push('仅保存了网页当前显示的楼层。');
-          if(page.folded)d.issues.push('网页提示有 '+page.folded+' 条折叠评论，可能未全部显示。');
           this.size=page.pageSize;
           d.fid ||= page.fid;d.forum ||= page.forum;
-          d.title ||= page.title || page.posts[0].text.slice(0,50).trim().split('\n')[0] || '贴吧帖子 '+tid;
+          d.title ||= page.title || (selected(page.posts[0].floor,range) && page.posts[0].text.slice(0,50).trim().split('\n')[0]) || '贴吧帖子 '+tid;
           d.pageCount=Math.max(d.pageCount,page.pages);
-          if(this.n===1 && !page.knownPageCount)d.issues.push('网页未提供明确页数，请对照原帖检查分页。');
-          if(page.skipped)d.issues.push('第 '+this.n+' 页有 '+page.skipped+' 层未显示正文。');
-          const fresh=[];
+          const fresh=[],before=scanned.size;
           for(const p of page.posts) {
             const k=p.id || (p.floor?'f'+p.floor:[p.author,p.time,p.text].join('|'));
+            if(p.floor===1 && p.authorId)this.opId=p.authorId;
+            if(range && !p.floor && !scanned.has(k))this.unnumbered++;
+            scanned.add(k);
+            this.highest=Math.max(this.highest,p.floor||0);
+            if(!selected(p.floor,range))continue;
+            if(range?.end)selectedNumbers.add(p.floor);
             if(this.seen.has(k)){Tieba.merge(this.seen.get(k),p.replies);continue}
             p.page=this.n;this.seen.set(k,p);fresh.push(p);d.posts.push(p);
           }
-          if(!fresh.length)throw Error('第 '+this.n+' 页重复返回已保存的楼层，已停止翻页');
+          if(scanned.size===before)throw Error('第 '+this.n+' 页重复返回已读取的楼层，已停止翻页');
           d.readPages.push(this.n);
-          await this.subReplies(fresh);
-          this.report('正在保存第 '+this.n+' 页',d.title,0.35);
-          await this.download(fresh);
+          const complete=range?.end && selectedNumbers.size===range.end-range.start+1;
+          const reached=complete || passedEnd(page.posts.slice(0,page.primaryCount),range);
+          if(!complete) {
+            if(page.guarded)d.issues.push('电脑网页提示登录后才能查看全部评论。已保留能读取的内容，登录贴吧后可重新保存。');
+            if(page.domOnly)d.issues.push('仅保存了网页当前显示的楼层。');
+            if(!range && page.folded)d.issues.push('网页提示有 '+page.folded+' 条折叠评论，可能未全部显示。');
+            if(this.n===1 && !page.knownPageCount && !reached)d.issues.push('网页未提供明确页数，请对照原帖检查分页。');
+          }
+          if(!range && page.skipped)d.issues.push('第 '+this.n+' 页有 '+page.skipped+' 层未显示正文。');
+          if(fresh.length) {
+            await this.subReplies(fresh);
+            this.report('正在保存第 '+this.n+' 页',d.title,0.35);
+            await this.download(fresh);
+            this.guard();
+            await this.io('checkpoint',{page:this.n,data:JSON.stringify({tid,title:d.title,range,page:this.n,posts:fresh})});
+            checkpoints.push(this.n);
+          }
           this.guard();
-          await this.io('checkpoint',{page:this.n,data:JSON.stringify({tid,title:d.title,page:this.n,posts:fresh})});
-          checkpoints.push(this.n);
+          if(reached)break;
           if(page.guarded && this.n<d.pageCount) {d.interrupted=true;break}
         }
       } catch(e) {
@@ -261,6 +308,7 @@ class Collector {
         d.issues.push((this.stopped?'已手动停止':'读取中断。'+e.message)+'，保留已读取的内容。');
         d.interrupted=true;
       }
+      if (!d.posts.length)throw Error((range?.label||'原帖')+'没有可保存的楼层。'+(d.issues[0] || '请检查楼号或确认原帖中有可见内容。'));
       this.report('正在生成离线文件',d.title,1);
       this.inspect();
       const path=await this.io('save',{data:JSON.stringify(d,null,2),text:asText(d),checkpoints:checkpoints.join(',')});

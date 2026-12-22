@@ -70,7 +70,7 @@ function render(n,r,parent) {
 $('title').textContent=document.title=d.title;
 $('forum').textContent='帖藏   /   '+(d.forum?d.forum.replace(/吧$/,'')+'吧':'百度贴吧');
 $('original').href=d.url;
-$('meta').textContent=d.posts.length+(d.declared?' / '+d.declared:'')+' 个楼层  ·  '+d.replyCount+' 条楼中楼  ·  '+d.images+' 张图片  ·  已读 '+d.readPages.length+' / '+d.pageCount+' 页';
+$('meta').textContent=(d.range?d.range.label+'  ·  ':'')+d.posts.length+(!d.range && d.declared?' / '+d.declared:'')+' 个楼层  ·  '+d.replyCount+' 条楼中楼  ·  '+d.images+' 张图片  ·  已读 '+d.readPages.length+(d.range?'':' / '+d.pageCount)+' 页';
 $('stamp').textContent='存档于 '+d.savedAt+'  ·  '+d.source+'  ·  帖子 ID '+d.tid;
 if (d.issues.length) {
   $('notice').hidden=false;$('notice').open=!!d.interrupted;

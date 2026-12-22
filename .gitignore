@@ -1,0 +1,6 @@
+/build/
+/*.exe
+/*.zip
+/贴吧存档/
+*.pdb
+*.user
